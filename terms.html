@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terms of Service – Briefr</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink: #0e0d0b; --ink-muted: #6b6760; --ink-faint: #b5b2ac;
+  --surface: #faf9f6; --surface-2: #f2f0ea; --surface-3: #e8e4da;
+  --accent: #d4522c; --accent-soft: #faeae4;
+  --green: #2d6e3e; --green-soft: #e4f0e7;
+  --border: rgba(14,13,11,0.10); --border-strong: rgba(14,13,11,0.20);
+  --radius: 12px; --radius-lg: 20px;
+}
+html { scroll-behavior: smooth; }
+body { font-family: 'DM Sans', sans-serif; background: var(--surface); color: var(--ink); font-size: 16px; line-height: 1.6; overflow-x: hidden; }
+
+/* NAV */
+nav { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1rem 2.5rem; background: rgba(250,249,246,0.93); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+.nav-logo { font-family: 'DM Serif Display', serif; font-size: 1.4rem; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+.nav-logo span { color: var(--accent); }
+.nav-center { display: flex; gap: 0.25rem; align-items: center; }
+.nav-center a { font-size: 0.875rem; font-weight: 500; color: var(--ink-muted); text-decoration: none; padding: 0.4rem 0.85rem; border-radius: 8px; transition: color 0.2s, background 0.2s; }
+.nav-center a:hover { color: var(--ink); background: var(--surface-2); }
+.btn-primary { background: var(--ink); color: var(--surface); border: none; border-radius: 99px; padding: 0.5rem 1.25rem; font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+.btn-primary:hover { background: var(--accent); }
+.hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 4px; }
+.hamburger span { display: block; width: 24px; height: 2px; background: var(--ink); border-radius: 2px; transition: all 0.25s; }
+.hamburger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.active span:nth-child(2) { opacity: 0; }
+.hamburger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.mobile-menu { display: none; position: fixed; inset: 0; top: 65px; z-index: 99; background: var(--surface); border-top: 1px solid var(--border); padding: 2rem 1.5rem; flex-direction: column; gap: 0.5rem; overflow-y: auto; }
+.mobile-menu.open { display: flex; }
+.mobile-menu a { font-size: 1.1rem; font-weight: 500; color: var(--ink); text-decoration: none; padding: 0.85rem 0; border-bottom: 1px solid var(--border); display: block; }
+.mobile-menu .btn-primary { margin-top: 1rem; padding: 0.85rem 1.5rem; text-align: center; border-radius: 8px; width: 100%; }
+
+/* LEGAL PAGE */
+.legal-hero { background: var(--surface-2); border-bottom: 1px solid var(--border); padding: 4rem 2.5rem 3rem; }
+.legal-hero-inner { max-width: 760px; margin: 0 auto; }
+.legal-eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.75rem; display: block; }
+.legal-hero h1 { font-family: 'DM Serif Display', serif; font-size: 2.75rem; letter-spacing: -0.02em; margin-bottom: 0.75rem; }
+.legal-hero p { font-size: 0.9rem; color: var(--ink-muted); }
+.legal-body { max-width: 760px; margin: 0 auto; padding: 3.5rem 2.5rem 5rem; }
+.legal-section { margin-bottom: 2.5rem; }
+.legal-section h2 { font-family: 'DM Serif Display', serif; font-size: 1.4rem; letter-spacing: -0.01em; margin-bottom: 0.75rem; padding-top: 0.5rem; }
+.legal-section h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; margin-top: 1.25rem; }
+.legal-section p { font-size: 0.9rem; color: var(--ink-muted); line-height: 1.8; margin-bottom: 0.75rem; }
+.legal-section ul { list-style: none; margin-bottom: 0.75rem; }
+.legal-section ul li { font-size: 0.9rem; color: var(--ink-muted); line-height: 1.8; padding-left: 1.25rem; position: relative; margin-bottom: 0.3rem; }
+.legal-section ul li::before { content: '·'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+.legal-divider { height: 1px; background: var(--border); margin: 2.5rem 0; }
+.legal-highlight { background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 1rem 1.25rem; margin-bottom: 1rem; font-size: 0.875rem; color: var(--ink); line-height: 1.7; }
+
+/* FOOTER */
+footer { background: var(--ink); color: rgba(255,255,255,0.7); padding: 4rem 2.5rem 0; }
+.footer-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 3rem; padding-bottom: 3rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.footer-logo { font-family: 'DM Serif Display', serif; font-size: 1.5rem; color: #fff; margin-bottom: 0.5rem; display: block; text-decoration: none; }
+.footer-logo span { color: var(--accent); }
+.footer-tagline { font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-bottom: 1.75rem; }
+.ph-badge { display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 14px; text-decoration: none; transition: background 0.2s; }
+.ph-badge:hover { background: rgba(255,255,255,0.12); }
+.ph-icon { width: 34px; height: 34px; border-radius: 7px; background: #ff6154; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 1rem; font-family: 'DM Serif Display', serif; flex-shrink: 0; }
+.ph-text { display: flex; flex-direction: column; }
+.ph-small { color: rgba(255,255,255,0.5); font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1; margin-bottom: 2px; }
+.ph-big { color: #fff; font-size: 0.88rem; font-weight: 600; line-height: 1; }
+.footer-col h4 { color: #fff; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1rem; }
+.footer-col a { display: block; color: rgba(255,255,255,0.55); text-decoration: none; font-size: 0.875rem; margin-bottom: 0.6rem; transition: color 0.15s; }
+.footer-col a:hover { color: #fff; }
+.footer-bottom { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 1.5rem 0; font-size: 0.78rem; color: rgba(255,255,255,0.35); flex-wrap: wrap; gap: 0.5rem; }
+.footer-bottom a { color: rgba(255,255,255,0.35); text-decoration: none; transition: color 0.15s; }
+.footer-bottom a:hover { color: rgba(255,255,255,0.7); }
+
+@media (max-width: 768px) {
+  nav { padding: 1rem 1.25rem; }
+  .nav-center, .nav-right { display: none; }
+  .hamburger { display: flex; }
+  .legal-hero { padding: 3rem 1.25rem 2rem; }
+  .legal-hero h1 { font-size: 2rem; }
+  .legal-body { padding: 2.5rem 1.25rem 4rem; }
+  footer { padding: 3rem 1.25rem 0; }
+  .footer-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">brief<span>r</span></a>
+  <div class="nav-center">
+    <a href="index.html">Home</a>
+    <a href="about.html">About Us</a>
+    <a href="index.html#contact">Contact Us</a>
+  </div>
+  <div class="nav-right" style="display:flex;gap:0.75rem;">
+    <a href="index.html" style="font-size:0.875rem;font-weight:500;color:var(--ink-muted);text-decoration:none;padding:0.4rem 0.85rem;border-radius:8px;transition:background 0.2s;" onmouseover="this.style.background='var(--surface-2)'" onmouseout="this.style.background='transparent'">← Back to home</a>
+    <button class="btn-primary" onclick="location.href='index.html#contact'">Request a Demo</button>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu">
+  <a href="index.html" onclick="closeMobileMenu()">Home</a>
+  <a href="about.html" onclick="closeMobileMenu()">About Us</a>
+  <a href="index.html#contact" onclick="closeMobileMenu()">Contact Us</a>
+</div>
+
+<div class="legal-hero">
+  <div class="legal-hero-inner">
+    <span class="legal-eyebrow">Legal</span>
+    <h1>Terms of Service</h1>
+    <p>Last updated: 1 May 2026 · Effective date: 1 May 2026</p>
+  </div>
+</div>
+
+<div class="legal-body">
+
+  <div class="legal-highlight">
+    Please read these Terms of Service carefully before using Briefr. By accessing or using our service, you agree to be bound by these terms. If you do not agree, please do not use Briefr.
+  </div>
+
+  <div class="legal-section">
+    <h2>1. Acceptance of Terms</h2>
+    <p>These Terms of Service ("Terms") constitute a legally binding agreement between you ("User", "you") and Briefr Inc. ("Briefr", "we", "us") governing your use of the Briefr platform and related services ("Service").</p>
+    <p>By creating an account, accessing the Service, or clicking "I agree," you confirm that you have read, understood, and agree to these Terms and our Privacy Policy.</p>
+  </div>
+
+  <div class="legal-divider"></div>
+
+  <div class="legal-section">
+    <h2>2. Description of Service</h2>
+    <p>Briefr is an AI-powered reporting platform that allows users to transform raw information — including text, documents, and data from connected tools — into structured, shareable reports. The Service includes:</p>
+    <ul>
+      <li>AI-generated report creation from multi-source inputs</li>
+      <li>Interactive AI chat embedded within reports</li>
+      <li>Collaborative action item tracking and approvals</li>
+      <li>Integrations with third-party tools via API and Model Context Protocol</li>
+      <li>Report sharing and access management</li>
+    </ul>
+  </div>
+
+  <div class="legal-divider"></div>
+
+  <div class="legal-section">
+    <h2>3. Account Registration</h2>
+    <p>To access most features, you must create an account. You agree to:</p>
+    <ul>
+      <li>Provide accurate, complete, and current registration information</li>
+      <li>Keep your password secure and not share it with others</li>
+      <li>Notify us immediately of any unauthorised access to your account</li>
+      <li>Be responsible for all activity that occurs under your account</li>
+    </ul>
+    <p>You must be at least 16 years old to create an account. By registering, you represent that you meet this age requirement.</p>
+  </div>
+
+  <div class="legal-divider"></div>
+
+  <div class="legal-section">
+    <h2>4. Acceptable Use</h2>
+    <p>You agree to use Briefr only for lawful purposes and in accordance with these Terms. You must not:</p>
+    <ul>
+      <li>Use the Service to process or share content that is illegal, harmful, defamatory, or infringes third-party rights</li>
+      <li>Attempt to gain unauthorised access to any part of the Service or other users' accounts</li>
+      <li>Reverse engineer, decompile, or attempt to extract the source code of the Service</li>
+      <li>Use automated means to access the Service in a way that exceeds reasonable usage (e.g. scraping, DDoS)</li>
+      <li>Resell or sublicense access to the Service without our written consent</li>
+      <li>Upload content that contains malware, viruses, or other malicious code</li>
+      <li>Impersonate any person or entity, or misrepresent your affiliation with any person or entity</li>
+    </ul>
+    <p>We reserve the right to suspend or terminate accounts that violate these restrictions.</p>
+  </div>
+
+  <div class="legal-divider"></div>
+
+  <div class="legal-section">
+    <h2>5. Your Content</h2>
+    <h3>Ownership</h3>
+    <p>You retain all ownership rights to the content you submit to Briefr ("Your Content"). We do not claim ownership of your documents, notes, or reports.</p>
+    <h3>License to Briefr</h3>
+    <p>By submitting content, you grant Briefr a limited, non-exclusive, royalty-free license to process, store, and display Your Content solely for the purpose of providing the Service to you.</p>
+    <h3>No AI training</h3>
+    <p>We will never use Your Content to train AI models. Your data is processed only to deliver the specific service you requested.</p>
+    <h3>Your responsibility</h3>
+    <p>You are solely responsible for Your Content and warrant that you have all necessary rights to submit it to the Service. You must not submit content that infringes intellectual property rights, contains personal data of third parties without proper consent, or violates applicable laws.</p>
+  </div>
+
+  <div class="legal-divider"></div>
+
+  <div class="legal-section">
+    <h2>6. Pricing and Payment</h2>
+    <h3>Free plan</h3>
+    <p>Briefr offers a free Starter plan with limited features. No credit card is required to sign up.</p>
+    <h3>Paid plans</h3>
+    <p>Paid subscriptions are billed monthly or annually in advance. Prices are as displayed on our pricing page and may change with 30 days' notice to existing subscribers.</p>
+    <h3>Refunds</h3>
+    <p>We offer a 14-day money-back guarantee on new paid subscriptions. Refunds are not available after the first 14 days, except where required by law. Annual plans may be refunded on a pro-rata basis at our discretion.</p>
+    <h3>Taxes</h3>
+    <p>Prices displayed exclude applicable taxes. You are responsible for any taxes that apply to your subscription based on your location.</p>
+  </div>
+
+  <div class="legal-divider"></div>
+
+  <div class="legal-section">
+    <h2>7. Intellectual Property</h2>
+    <p>All intellectual property in the Briefr platform, including software, designs, trademarks, and documentation, belongs to Briefr Inc. or its licensors. Nothing in these Terms transfers any Briefr intellectual property rights to you.</p>
+    <p>You may not use Briefr's name, logo, or trademarks without our prior written consent.</p>
+  </div>
+
+  <div class="legal-divider"></div>
+
+  <div class="legal-section">
+    <h2>8. Third-Party Integrations</h2>
+    <p>Briefr integrates with third-party services (e.g. Slack, Notion, Google Sheets). These integrations are subject to the third party's terms and privacy policies. Briefr is not responsible for third-party services and their availability or accuracy.</p>
+    <p>You are responsible for ensuring you have appropriate rights and permissions before connecting third-party data sources to Briefr.</p>
+  </div>
+
+  <div class="legal-divider"></div>
+
+  <div class="legal-section">
+    <h2>9. Disclaimer of Warranties</h2>
+    <p>The Service is provided "as is" and "as available" without any warranties, express or implied, including but not limited to warranties of merchantability, fitness for a particular purpose, or non-infringement.</p>
+    <p>We do not warrant that the Service will be uninterrupted, error-free, or that AI-generated reports will be accurate or complete. AI outputs should be reviewed and verified before use in critical decisions.</p>
+  </div>
+
+  <div class="legal-divider"></div>
+
+  <div class="legal-section">
+    <h2>10. Limitation of Liability</h2>
+    <p>To the maximum extent permitted by applicable law, Briefr Inc. shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including loss of profits, data, or goodwill, arising from your use of or inability to use the Service.</p>
+    <p>Our total liability for any claim arising from these Terms or the Service shall not exceed the amount you paid to Briefr in the 12 months preceding the claim.</p>
+  </div>
+
+  <div class="legal-divider"></div>
+
+  <div class="legal-section">
+    <h2>11. Indemnification</h2>
+    <p>You agree to indemnify and hold harmless Briefr Inc., its officers, directors, employees, and agents from any claims, damages, losses, and expenses (including legal fees) arising from your use of the Service, your Content, or your violation of these Terms.</p>
+  </div>
+
+  <div class="legal-divider"></div>
+
+  <div class="legal-section">
+    <h2>12. Termination</h2>
+    <p>You may cancel your account at any time through the account settings. We may suspend or terminate your account immediately if you violate these Terms, without prior notice.</p>
+    <p>Upon termination, your right to use the Service ceases immediately. We will retain your data for 30 days after termination (90 days for report content) before permanent deletion, during which you may export your data.</p>
+  </div>
+
+  <div class="legal-divider"></div>
+
+  <div class="legal-section">
+    <h2>13. Changes to These Terms</h2>
+    <p>We may update these Terms from time to time. We will notify you of material changes via email or in-app notification at least 30 days before they take effect. Your continued use of the Service after changes take effect constitutes your acceptance of the revised Terms.</p>
+  </div>
+
+  <div class="legal-divider"></div>
+
+  <div class="legal-section">
+    <h2>14. Governing Law and Disputes</h2>
+    <p>These Terms are governed by the laws of the State of California, USA, without regard to conflict of law principles. Any disputes shall be resolved by binding arbitration in San Francisco, California, except that either party may seek injunctive relief in a court of competent jurisdiction.</p>
+    <p>If you are located in the EU, you may also have the right to bring claims in your local courts under applicable EU consumer protection laws.</p>
+  </div>
+
+  <div class="legal-divider"></div>
+
+  <div class="legal-section">
+    <h2>15. Contact Us</h2>
+    <p>If you have questions about these Terms, please contact us:</p>
+    <ul>
+      <li><strong>Email:</strong> legal@briefr.ai</li>
+      <li><strong>General:</strong> hello@briefr.ai</li>
+      <li><strong>Address:</strong> Briefr Inc., 340 Pine Street, San Francisco, CA 94104, USA</li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="index.html" class="footer-logo">brief<span>r</span></a>
+      <p class="footer-tagline">From chaos to clarity.</p>
+      <a href="https://www.producthunt.com/" target="_blank" class="ph-badge">
+        <div class="ph-icon">P</div>
+        <div class="ph-text">
+          <span class="ph-small">View on</span>
+          <span class="ph-big">Product Hunt</span>
+        </div>
+      </a>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#features">Features</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#demo">Demo</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="about.html">About Us</a>
+      <a href="about.html#creator">Meet the Creator</a>
+      <a href="index.html#contact">Contact</a>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="index.html#features">Security</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Briefr Inc. All rights reserved.</span>
+    <span>
+      <a href="privacy.html">Privacy</a> ·
+      <a href="terms.html">Terms</a> ·
+      <a href="mailto:hello@briefr.ai">hello@briefr.ai</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+function toggleMenu() {
+  const menu = document.getElementById('mobile-menu');
+  const burger = document.getElementById('hamburger');
+  menu.classList.toggle('open'); burger.classList.toggle('active');
+  document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
+}
+function closeMobileMenu() {
+  document.getElementById('mobile-menu').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('active');
+  document.body.style.overflow = '';
+}
+window.addEventListener('resize', () => { if (window.innerWidth > 768) closeMobileMenu(); });
+</script>
+</body>
+</html>

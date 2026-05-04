@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Briefr – From chaos to clarity</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink: #0e0d0b;
+  --ink-muted: #6b6760;
+  --ink-faint: #b5b2ac;
+  --surface: #faf9f6;
+  --surface-2: #f2f0ea;
+  --surface-3: #e8e4da;
+  --accent: #d4522c;
+  --accent-soft: #faeae4;
+  --accent-2: #2c6fd4;
+  --green: #2d6e3e;
+  --green-soft: #e4f0e7;
+  --amber: #c47a1a;
+  --amber-soft: #fdf3e0;
+  --border: rgba(14,13,11,0.10);
+  --border-strong: rgba(14,13,11,0.20);
+  --radius: 12px;
+  --radius-lg: 20px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(14,13,11,0.55);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 1.5rem;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-box {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  width: 100%; max-width: 480px;
+  position: relative;
+  box-shadow: 0 24px 64px rgba(14,13,11,0.18);
+  transform: translateY(12px);
+  transition: transform 0.25s;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal-overlay.open .modal-box { transform: translateY(0); }
+.modal-close {
+  position: absolute; top: 1.25rem; right: 1.25rem;
+  background: var(--surface-2); border: none; border-radius: 50%;
+  width: 32px; height: 32px; font-size: 0.9rem;
+  cursor: pointer; color: var(--ink-muted);
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+}
+.modal-close:hover { background: var(--surface-3); }
+.modal-eyebrow {
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 0.4rem;
+}
+.modal-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.75rem; letter-spacing: -0.02em;
+  margin-bottom: 0.4rem;
+}
+.modal-sub { font-size: 0.875rem; color: var(--ink-muted); margin-bottom: 1.75rem; }
+
+/* ===== SHARED FORM STYLES ===== */
+.form-group { margin-bottom: 1rem; }
+.form-group label {
+  display: block; font-size: 0.8rem; font-weight: 600;
+  color: var(--ink); margin-bottom: 0.35rem;
+}
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 0.65rem 0.85rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
+  color: var(--ink);
+  background: var(--surface);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.form-group textarea { resize: vertical; line-height: 1.6; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.form-submit {
+  width: 100%; padding: 0.8rem;
+  background: var(--ink); color: #fff;
+  border: none; border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; transition: background 0.2s, transform 0.15s;
+  margin-top: 0.5rem;
+}
+.form-submit:hover { background: var(--accent); transform: translateY(-1px); }
+
+/* ===== SUCCESS STATE ===== */
+.success-state {
+  text-align: center; padding: 2rem 1rem;
+  display: none;
+}
+.success-state.visible { display: block; }
+.success-icon-wrap {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: var(--green-soft);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 1.25rem;
+  font-size: 1.75rem; color: var(--green);
+}
+.success-state h3 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.6rem; margin-bottom: 0.5rem; letter-spacing: -0.02em;
+}
+.success-state p { color: var(--ink-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+.btn-outline {
+  background: transparent; color: var(--ink);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 8px; padding: 0.6rem 1.5rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem; font-weight: 500;
+  cursor: pointer; transition: background 0.15s;
+}
+.btn-outline:hover { background: var(--surface-2); }
+
+/* ===== NAV ===== */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 2.5rem;
+  background: rgba(250,249,246,0.93);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.4rem; letter-spacing: -0.02em;
+  color: var(--ink); text-decoration: none;
+}
+.nav-logo span { color: var(--accent); }
+.nav-center {
+  display: flex; gap: 0.25rem; align-items: center;
+}
+.nav-center a {
+  font-size: 0.875rem; font-weight: 500;
+  color: var(--ink-muted); text-decoration: none;
+  padding: 0.4rem 0.85rem;
+  border-radius: 8px;
+  transition: color 0.2s, background 0.2s;
+}
+.nav-center a:hover { color: var(--ink); background: var(--surface-2); }
+.nav-right { display: flex; align-items: center; gap: 0.75rem; }
+.btn-primary {
+  background: var(--ink); color: var(--surface);
+  border: none; border-radius: 99px;
+  padding: 0.5rem 1.25rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem; font-weight: 500;
+  cursor: pointer; transition: background 0.2s, transform 0.15s;
+}
+.btn-primary:hover { background: var(--accent); transform: translateY(-1px); }
+
+/* Hamburger */
+.hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  background: none; border: none; cursor: pointer;
+  padding: 4px; z-index: 200;
+}
+.hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: var(--ink); border-radius: 2px;
+  transition: all 0.25s;
+}
+.hamburger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.active span:nth-child(2) { opacity: 0; }
+.hamburger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.mobile-menu {
+  display: none;
+  position: fixed; inset: 0; top: 65px; z-index: 99;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 2rem 1.5rem;
+  flex-direction: column; gap: 0.5rem;
+  overflow-y: auto;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  font-size: 1.1rem; font-weight: 500;
+  color: var(--ink); text-decoration: none;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border);
+  display: block;
+}
+.mobile-menu .btn-primary {
+  margin-top: 1rem; padding: 0.85rem 1.5rem;
+  text-align: center; border-radius: 8px; width: 100%;
+}
+
+/* ===== HERO ===== */
+.hero {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 3rem; align-items: center;
+  max-width: 1100px; margin: 0 auto;
+  padding: 5rem 2.5rem 3rem;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--accent-soft); color: var(--accent);
+  border-radius: 99px; padding: 4px 12px;
+  font-size: 0.8rem; font-weight: 600; letter-spacing: 0.03em;
+  margin-bottom: 1.25rem;
+  text-transform: uppercase;
+}
+.hero-badge::before { content: '◆'; font-size: 0.6rem; }
+.hero h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 3.25rem; line-height: 1.08; letter-spacing: -0.03em;
+  color: var(--ink); margin-bottom: 1.25rem;
+}
+.hero h1 em { font-style: italic; color: var(--accent); }
+.hero p {
+  font-size: 1.05rem; color: var(--ink-muted);
+  max-width: 420px; margin-bottom: 2rem;
+}
+.hero-cta { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+.btn-big {
+  background: var(--ink); color: #fff;
+  border: none; border-radius: 99px;
+  padding: 0.8rem 1.75rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;
+}
+.btn-big:hover { background: var(--accent); transform: translateY(-1px); }
+.btn-ghost {
+  background: transparent; color: var(--ink);
+  border: 1.5px solid var(--border-strong); border-radius: 99px;
+  padding: 0.8rem 1.5rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+  text-decoration: none; display: inline-flex; align-items: center;
+}
+.btn-ghost:hover { background: var(--surface-3); }
+.hero-meta {
+  margin-top: 1.5rem;
+  font-size: 0.8rem; color: var(--ink-faint);
+  display: flex; gap: 1rem; flex-wrap: wrap;
+}
+.hero-meta span::before { content: '✓ '; color: var(--green); }
+
+/* HERO VISUAL */
+.hero-visual { position: relative; }
+.mock-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(14,13,11,0.07), 0 1px 3px rgba(14,13,11,0.05);
+}
+.mock-header {
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 1rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.mock-dot { width: 10px; height: 10px; border-radius: 50%; }
+.mock-title { font-size: 0.75rem; color: var(--ink-muted); margin-left: auto; font-weight: 500; }
+.mock-body { padding: 1.25rem; }
+.mock-section { margin-bottom: 1rem; }
+.mock-label { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 0.4rem; }
+.mock-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip { font-size: 0.72rem; font-weight: 500; border-radius: 6px; padding: 3px 8px; }
+.chip-red { background: #fce8e4; color: #a0321a; }
+.chip-blue { background: #e4ecfc; color: #1a4aa0; }
+.chip-green { background: var(--green-soft); color: var(--green); }
+.chip-amber { background: var(--amber-soft); color: var(--amber); }
+.mock-divider { height: 1px; background: var(--border); margin: 0.75rem 0; }
+.mock-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; margin-bottom: 0.4rem; }
+.mock-row-label { color: var(--ink-muted); }
+.mock-row-val { font-weight: 600; color: var(--ink); }
+.badge-new { font-size: 0.6rem; background: var(--accent); color: #fff; border-radius: 4px; padding: 1px 5px; font-weight: 700; letter-spacing: 0.05em; }
+.floating-chat {
+  position: absolute; bottom: -1.5rem; right: -1.5rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.85rem 1rem;
+  box-shadow: 0 8px 32px rgba(14,13,11,0.10);
+  max-width: 210px; font-size: 0.78rem;
+}
+.floating-chat .chat-label { font-size: 0.65rem; color: var(--ink-faint); margin-bottom: 0.35rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.chat-bubble { background: var(--surface-2); border-radius: 8px 8px 8px 2px; padding: 6px 10px; margin-bottom: 5px; color: var(--ink-muted); line-height: 1.4; }
+.chat-bubble-reply { background: var(--ink); border-radius: 8px 8px 2px 8px; padding: 6px 10px; color: #fff; line-height: 1.4; }
+
+/* ===== LOGOS ===== */
+.logos-section {
+  text-align: center; padding: 2rem 2.5rem 3rem;
+  border-top: 1px solid var(--border);
+}
+.logos-label { font-size: 0.78rem; font-weight: 500; color: var(--ink-faint); margin-bottom: 1.25rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.logos-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2.5rem; }
+.logo-item { font-size: 0.85rem; font-weight: 600; color: var(--ink-faint); letter-spacing: -0.01em; }
+
+/* ===== SECTIONS ===== */
+.section { max-width: 1100px; margin: 0 auto; padding: 5rem 2.5rem; }
+.section-label {
+  display: inline-block;
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 0.75rem;
+}
+.section-h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.4rem; line-height: 1.1; letter-spacing: -0.02em;
+  max-width: 520px; margin-bottom: 0.75rem;
+}
+.section-sub { font-size: 1rem; color: var(--ink-muted); max-width: 500px; margin-bottom: 3rem; }
+
+/* ===== HOW IT WORKS ===== */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.step-card {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1.75rem;
+  position: relative; transition: box-shadow 0.2s;
+}
+.step-card:hover { box-shadow: 0 8px 32px rgba(14,13,11,0.08); }
+.step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px;
+  background: var(--ink); color: #fff;
+  border-radius: 50%; font-size: 0.8rem; font-weight: 700;
+  margin-bottom: 1rem;
+}
+.step-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+.step-card p { font-size: 0.875rem; color: var(--ink-muted); line-height: 1.6; }
+.step-icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
+
+/* ===== DEMO SECTION ===== */
+.demo-section {
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 5rem 2.5rem;
+}
+.demo-inner { max-width: 1100px; margin: 0 auto; }
+.demo-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 3rem; align-items: start; margin-top: 2.5rem; }
+.input-panel {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden;
+}
+.panel-tabs { display: flex; border-bottom: 1px solid var(--border); }
+.tab-btn {
+  flex: 1; padding: 0.65rem;
+  background: none; border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem; font-weight: 500;
+  color: var(--ink-faint); cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+}
+.tab-btn.active { color: var(--ink); border-bottom-color: var(--accent); }
+.tab-content { padding: 1.25rem; display: none; }
+.tab-content.active { display: block; }
+textarea {
+  width: 100%; border: 1px solid var(--border);
+  border-radius: 8px; padding: 0.75rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem; color: var(--ink);
+  background: var(--surface); resize: none;
+  line-height: 1.6; outline: none;
+  transition: border-color 0.15s;
+}
+textarea:focus { border-color: var(--accent); }
+.file-drop {
+  border: 1.5px dashed var(--border-strong); border-radius: 8px;
+  padding: 2rem; text-align: center;
+  cursor: pointer; transition: background 0.15s;
+}
+.file-drop:hover { background: var(--accent-soft); }
+.file-drop-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+.file-drop p { font-size: 0.8rem; color: var(--ink-muted); }
+.generate-btn {
+  width: 100%; margin-top: 1rem;
+  background: var(--accent); color: #fff;
+  border: none; border-radius: 8px;
+  padding: 0.75rem; font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.generate-btn:hover { background: #b8421f; }
+.generate-btn:disabled { background: var(--ink-faint); cursor: not-allowed; }
+
+/* OUTPUT PANEL */
+.output-panel {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden;
+  min-height: 420px;
+}
+.output-header {
+  background: var(--surface-2); border-bottom: 1px solid var(--border);
+  padding: 0.75rem 1.25rem;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.output-header-title { font-size: 0.8rem; font-weight: 600; }
+.output-actions { display: flex; gap: 0.5rem; }
+.action-pill {
+  font-size: 0.7rem; font-weight: 500;
+  border: 1px solid var(--border); border-radius: 99px;
+  padding: 3px 10px; background: #fff; cursor: pointer;
+  color: var(--ink-muted); transition: all 0.15s;
+}
+.action-pill:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+.output-body { padding: 1.5rem; }
+.report-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 320px; color: var(--ink-faint); font-size: 0.875rem; text-align: center;
+  gap: 0.75rem;
+}
+.report-empty-icon { font-size: 2.5rem; opacity: 0.4; }
+.report-section-title {
+  font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-faint); margin-bottom: 0.5rem;
+}
+.report-h2 { font-family: 'DM Serif Display', serif; font-size: 1.4rem; margin-bottom: 0.25rem; }
+.report-meta { font-size: 0.78rem; color: var(--ink-faint); margin-bottom: 1.25rem; }
+.report-summary { font-size: 0.875rem; color: var(--ink-muted); margin-bottom: 1.25rem; line-height: 1.7; }
+.report-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1.25rem; }
+.stat-box { background: var(--surface-2); border-radius: 8px; padding: 0.75rem; text-align: center; }
+.stat-val { font-size: 1.3rem; font-weight: 700; color: var(--ink); }
+.stat-lbl { font-size: 0.68rem; color: var(--ink-faint); }
+.action-item {
+  display: flex; align-items: center; gap: 0.75rem;
+  font-size: 0.82rem; padding: 0.6rem 0.75rem;
+  border-radius: 8px; margin-bottom: 0.4rem;
+  border: 1px solid var(--border);
+  cursor: pointer; transition: background 0.15s;
+}
+.action-item:hover { background: var(--surface-2); }
+.action-item input[type=checkbox] { accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; }
+.action-item.done { opacity: 0.5; text-decoration: line-through; }
+.chat-inline {
+  margin-top: 1.25rem; border-top: 1px solid var(--border); padding-top: 1rem;
+}
+.chat-messages { max-height: 120px; overflow-y: auto; margin-bottom: 0.75rem; }
+.chat-msg { font-size: 0.78rem; margin-bottom: 0.5rem; }
+.chat-msg.user .bubble { background: var(--ink); color: #fff; border-radius: 8px 8px 2px 8px; padding: 5px 10px; max-width: 90%; float: right; clear: both; }
+.chat-msg.ai .bubble { background: var(--surface-2); color: var(--ink); border-radius: 8px 8px 8px 2px; padding: 5px 10px; max-width: 90%; float: left; clear: both; }
+.clearfix { clear: both; }
+.chat-input-row { display: flex; gap: 0.5rem; }
+.chat-input-row input {
+  flex: 1; border: 1px solid var(--border); border-radius: 8px;
+  padding: 0.5rem 0.75rem; font-family: 'DM Sans', sans-serif;
+  font-size: 0.8rem; outline: none; background: var(--surface);
+  transition: border-color 0.15s;
+}
+.chat-input-row input:focus { border-color: var(--accent); }
+.chat-send {
+  background: var(--ink); color: #fff; border: none;
+  border-radius: 8px; padding: 0.5rem 0.85rem;
+  cursor: pointer; font-size: 0.8rem; transition: background 0.15s;
+}
+.chat-send:hover { background: var(--accent); }
+
+/* ===== FEATURES ===== */
+.features-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+.feature-card {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1.75rem;
+  transition: box-shadow 0.2s;
+}
+.feature-card:hover { box-shadow: 0 6px 24px rgba(14,13,11,0.07); }
+.feature-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; margin-bottom: 1rem;
+}
+.feature-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.4rem; }
+.feature-card p { font-size: 0.85rem; color: var(--ink-muted); line-height: 1.6; }
+
+/* ===== PRICING ===== */
+.pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 2.5rem; }
+.price-card {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1.75rem;
+  position: relative;
+}
+.price-card.featured { border-color: var(--ink); border-width: 2px; }
+.price-badge {
+  position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: #fff;
+  font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em;
+  padding: 3px 12px; border-radius: 99px; text-transform: uppercase;
+}
+.price-name { font-size: 0.8rem; font-weight: 600; color: var(--ink-muted); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.price-val { font-family: 'DM Serif Display', serif; font-size: 2.5rem; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
+.price-val span { font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 400; color: var(--ink-muted); }
+.price-desc { font-size: 0.82rem; color: var(--ink-muted); margin-bottom: 1.5rem; }
+.price-features { list-style: none; }
+.price-features li { font-size: 0.82rem; padding: 0.35rem 0; border-bottom: 1px solid var(--border); color: var(--ink-muted); }
+.price-features li::before { content: '✓ '; color: var(--green); font-weight: 700; }
+.price-btn {
+  width: 100%; margin-top: 1.5rem;
+  padding: 0.7rem; border-radius: 8px;
+  font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; border: 1.5px solid var(--border-strong);
+  background: transparent; color: var(--ink);
+}
+.price-btn:hover,
+.price-card.featured .price-btn { background: var(--ink); color: #fff; border-color: var(--ink); }
+.price-card.featured .price-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+/* ===== MEET THE CREATOR ===== */
+.creator-section {
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 5rem 2.5rem;
+}
+.creator-inner { max-width: 1100px; margin: 0 auto; }
+.creator-card {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  display: grid; grid-template-columns: auto 1fr;
+  gap: 2.5rem; align-items: start;
+  margin-top: 2.5rem;
+}
+.creator-photo {
+  width: 130px; height: 130px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-soft), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.75rem; color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(212,82,44,0.2);
+}
+.creator-name {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.75rem; letter-spacing: -0.02em;
+  margin-bottom: 0.25rem;
+}
+.creator-designation {
+  font-size: 0.85rem; font-weight: 600; color: var(--accent);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin-bottom: 1rem;
+}
+.creator-bio {
+  font-size: 0.9rem; color: var(--ink-muted); line-height: 1.8;
+  margin-bottom: 1.5rem;
+}
+.creator-actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+.creator-link {
+  font-size: 0.82rem; font-weight: 500; color: var(--accent-2);
+  text-decoration: none; display: flex; align-items: center; gap: 0.35rem;
+  transition: opacity 0.15s;
+}
+.creator-link:hover { opacity: 0.7; }
+
+/* ===== CONTACT US ===== */
+.contact-section { background: var(--surface); padding: 5rem 2.5rem; }
+.contact-inner { max-width: 1100px; margin: 0 auto; }
+.contact-grid {
+  display: grid; grid-template-columns: 1fr 1.2fr;
+  gap: 4rem; align-items: start; margin-top: 1rem;
+}
+.contact-info-items { margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem; }
+.contact-info-item {
+  display: flex; align-items: center; gap: 0.75rem;
+  font-size: 0.875rem; color: var(--ink-muted);
+}
+.contact-info-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: var(--surface-2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; flex-shrink: 0;
+}
+.inline-form-box {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 2rem;
+}
+
+/* ===== CTA ===== */
+.cta-section {
+  background: var(--ink); color: #fff;
+  padding: 5rem 2.5rem; text-align: center;
+}
+.cta-section h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.75rem; letter-spacing: -0.02em; margin-bottom: 1rem;
+}
+.cta-section h2 em { font-style: italic; color: #f0a57a; }
+.cta-section p {
+  font-size: 1rem; color: rgba(255,255,255,0.65);
+  margin-bottom: 2rem; max-width: 440px; margin-left: auto; margin-right: auto;
+}
+.btn-light {
+  background: #fff; color: var(--ink);
+  border: none; border-radius: 99px;
+  padding: 0.85rem 2rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-light:hover { background: #f0a57a; }
+
+/* ===== FOOTER ===== */
+footer {
+  background: var(--ink);
+  color: rgba(255,255,255,0.7);
+  padding: 4rem 2.5rem 0;
+}
+.footer-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 3rem;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.footer-logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.5rem; color: #fff;
+  margin-bottom: 0.5rem;
+  display: block; text-decoration: none;
+}
+.footer-logo span { color: var(--accent); }
+.footer-tagline { font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-bottom: 1.75rem; }
+.ph-badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 10px; padding: 10px 14px;
+  text-decoration: none; transition: background 0.2s;
+}
+.ph-badge:hover { background: rgba(255,255,255,0.12); }
+.ph-icon {
+  width: 34px; height: 34px; border-radius: 7px;
+  background: #ff6154;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700; font-size: 1rem;
+  font-family: 'DM Serif Display', serif;
+  flex-shrink: 0;
+}
+.ph-text { display: flex; flex-direction: column; }
+.ph-small {
+  color: rgba(255,255,255,0.5);
+  font-size: 0.58rem; letter-spacing: 0.1em;
+  text-transform: uppercase; line-height: 1;
+  margin-bottom: 2px;
+}
+.ph-big { color: #fff; font-size: 0.88rem; font-weight: 600; line-height: 1; }
+.footer-col h4 {
+  color: #fff; font-size: 0.78rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.footer-col a {
+  display: block; color: rgba(255,255,255,0.55);
+  text-decoration: none; font-size: 0.875rem;
+  margin-bottom: 0.6rem; transition: color 0.15s;
+}
+.footer-col a:hover { color: #fff; }
+.footer-bottom {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.5rem 0;
+  font-size: 0.78rem; color: rgba(255,255,255,0.35);
+  flex-wrap: wrap; gap: 0.5rem;
+}
+.footer-bottom a { color: rgba(255,255,255,0.35); text-decoration: none; transition: color 0.15s; }
+.footer-bottom a:hover { color: rgba(255,255,255,0.7); }
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.hero-left { animation: fadeUp 0.7s ease both; }
+.hero-visual { animation: fadeUp 0.7s ease 0.15s both; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+.generating .generate-btn { animation: pulse 1s ease infinite; }
+@keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.slide-in { animation: slideIn 0.4s ease both; }
+.hidden { display: none !important; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .footer-inner { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .footer-brand { grid-column: 1 / -1; }
+  .footer-links-group {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 2rem; grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 768px) {
+  nav { padding: 1rem 1.25rem; }
+  .nav-center, .nav-right { display: none; }
+  .hamburger { display: flex; }
+
+  .hero { grid-template-columns: 1fr; gap: 2.5rem; padding: 3rem 1.25rem 2rem; }
+  .hero h1 { font-size: 2.5rem; }
+  .hero p { max-width: 100%; }
+  .floating-chat { display: none; }
+
+  .logos-section { padding: 2rem 1.25rem; }
+  .logos-row { gap: 1.5rem; }
+
+  .section { padding: 3.5rem 1.25rem; }
+  .section-h2 { font-size: 2rem; max-width: 100%; }
+  .section-sub { margin-bottom: 2rem; }
+
+  .steps { grid-template-columns: 1fr; }
+  .demo-section { padding: 3.5rem 1.25rem; }
+  .demo-grid { grid-template-columns: 1fr; }
+  .features-grid { grid-template-columns: 1fr; }
+  .pricing-grid { grid-template-columns: 1fr; }
+
+  .creator-card { grid-template-columns: 1fr; gap: 1.5rem; }
+  .creator-photo { margin: 0 auto; }
+
+  .contact-section { padding: 3.5rem 1.25rem; }
+  .contact-grid { grid-template-columns: 1fr; gap: 2rem; }
+
+  .cta-section { padding: 3.5rem 1.25rem; }
+  .cta-section h2 { font-size: 2.2rem; }
+
+  footer { padding: 3rem 1.25rem 0; }
+  .footer-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+  .footer-links-group { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; }
+
+  .form-row { grid-template-columns: 1fr; }
+
+  .modal-box { padding: 1.75rem; }
+  .modal-title { font-size: 1.4rem; }
+}
+
+@media (max-width: 480px) {
+  .hero h1 { font-size: 2.1rem; }
+  .hero-cta { flex-direction: column; align-items: flex-start; }
+  .btn-big, .btn-ghost { width: 100%; justify-content: center; }
+  .section-h2 { font-size: 1.75rem; }
+  .cta-section h2 { font-size: 1.85rem; }
+  .footer-links-group { grid-template-columns: 1fr; }
+  .report-stats { grid-template-columns: 1fr; }
+  .creator-actions { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== MODAL ===== -->
+<div id="contact-modal" class="modal-overlay" onclick="closeModalOnOverlay(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeDemoModal()" aria-label="Close">✕</button>
+    <div id="modal-form-state">
+      <div class="modal-eyebrow">Request a Demo</div>
+      <h2 class="modal-title">Let's get you started</h2>
+      <p class="modal-sub">Tell us about yourself and we'll be in touch shortly.</p>
+      <form onsubmit="submitModalForm(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="m-name">Full Name *</label>
+            <input type="text" id="m-name" placeholder="Jane Smith" required>
+          </div>
+          <div class="form-group">
+            <label for="m-email">Email Address *</label>
+            <input type="email" id="m-email" placeholder="jane@company.com" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="m-company">Company Name</label>
+          <input type="text" id="m-company" placeholder="Acme Inc.">
+        </div>
+        <div class="form-group">
+          <label for="m-message">What are you looking for?</label>
+          <textarea id="m-message" rows="3" placeholder="Tell us about your team, use case, or any questions you have…"></textarea>
+        </div>
+        <button type="submit" class="form-submit">Submit Request →</button>
+      </form>
+    </div>
+    <div id="modal-success-state" class="success-state">
+      <div class="success-icon-wrap">✓</div>
+      <h3>We'll inform you!</h3>
+      <p>Thank you for reaching out. Our team will get back to you within 24 hours with everything you need to get started.</p>
+      <button class="btn-outline" onclick="closeDemoModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <a href="index.html" class="nav-logo">brief<span>r</span></a>
+  <div class="nav-center">
+    <a href="index.html">Home</a>
+    <a href="about.html">About Us</a>
+    <a href="#contact">Contact Us</a>
+  </div>
+  <div class="nav-right">
+    <button class="btn-primary" onclick="openDemoModal()">Request a Demo</button>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu">
+  <a href="index.html" onclick="closeMobileMenu()">Home</a>
+  <a href="about.html" onclick="closeMobileMenu()">About Us</a>
+  <a href="#contact" onclick="closeMobileMenu()">Contact Us</a>
+  <button class="btn-primary" onclick="closeMobileMenu(); openDemoModal();">Request a Demo</button>
+</div>
+
+<!-- ===== HERO ===== -->
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-badge">Now in open beta</div>
+    <h1>Turn chaos into <em>clear</em> reports</h1>
+    <p>Paste your Slack threads, call notes, spreadsheets, and screenshots. Briefr assembles a polished, interactive report your team can actually act on — in seconds.</p>
+    <div class="hero-cta">
+      <a href="https://www.producthunt.com/" target="_blank" class="btn-big">View on Product Hunt →</a>
+      <a href="about.html" class="btn-ghost">About Us</a>
+    </div>
+    <div class="hero-meta">
+      <span>No credit card</span>
+      <span>Free forever plan</span>
+      <span>SOC 2 ready</span>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="mock-card">
+      <div class="mock-header">
+        <div class="mock-dot" style="background:#f5a623;"></div>
+        <div class="mock-dot" style="background:#7ed321; margin-left:4px;"></div>
+        <div class="mock-dot" style="background:#d0021b; margin-left:4px;"></div>
+        <span class="mock-title">Q3 Campaign Recap · briefr.ai</span>
+      </div>
+      <div class="mock-body">
+        <div class="mock-section">
+          <div class="mock-label">Inputs used</div>
+          <div class="mock-chips">
+            <span class="chip chip-blue">Slack thread (42 msgs)</span>
+            <span class="chip chip-green">Call transcript</span>
+            <span class="chip chip-amber">Metrics CSV</span>
+            <span class="chip chip-red">3 screenshots</span>
+          </div>
+        </div>
+        <div class="mock-divider"></div>
+        <div class="mock-section">
+          <div class="mock-row"><span class="mock-row-label">Total impressions</span><span class="mock-row-val">2.4M</span></div>
+          <div class="mock-row"><span class="mock-row-label">Conversion rate</span><span class="mock-row-val">3.8% ↑</span></div>
+          <div class="mock-row"><span class="mock-row-label">Budget utilised</span><span class="mock-row-val">94%</span></div>
+        </div>
+        <div class="mock-divider"></div>
+        <div class="mock-section">
+          <div class="mock-label">Action items <span class="badge-new">LIVE</span></div>
+          <div style="font-size:0.78rem; color:var(--ink-muted);">☑ Approve retargeting budget increase</div>
+          <div style="font-size:0.78rem; color:var(--ink-muted); margin-top:4px;">☐ Review creative fatigue analysis</div>
+        </div>
+      </div>
+    </div>
+    <div class="floating-chat">
+      <div class="chat-label">Ask the report</div>
+      <div class="chat-bubble">"Which channel had the best ROI?"</div>
+      <div class="chat-bubble-reply">"Paid social led with 4.2x ROI, outperforming email by 1.8x this quarter."</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOGOS ===== -->
+<div class="logos-section">
+  <div class="logos-label">Loved by teams at</div>
+  <div class="logos-row">
+    <span class="logo-item">Stripe</span>
+    <span class="logo-item">Notion</span>
+    <span class="logo-item">Linear</span>
+    <span class="logo-item">Loom</span>
+    <span class="logo-item">Figma</span>
+    <span class="logo-item">Vercel</span>
+  </div>
+</div>
+
+<!-- ===== HOW IT WORKS ===== -->
+<div class="section" id="how">
+  <div class="section-label">How it works</div>
+  <h2 class="section-h2">From scattered inputs to polished report in 3 steps</h2>
+  <p class="section-sub">No templates. No formatting hell. Just drop your raw material and Briefr handles the rest.</p>
+  <div class="steps">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <div class="step-icon">📥</div>
+      <h3>Dump everything in</h3>
+      <p>Paste text, upload files, connect Slack, Notion, or any MCP-compatible tool. The more context, the richer the output.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <div class="step-icon">✨</div>
+      <h3>AI assembles the report</h3>
+      <p>Briefr synthesises your inputs into a structured, professional report with key metrics, summaries, and action items.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <div class="step-icon">💬</div>
+      <h3>Recipients interact &amp; approve</h3>
+      <p>Share a live link. Stakeholders chat with AI inside the report, approve tasks, and leave feedback — all in one place.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INTERACTIVE DEMO ===== -->
+<div class="demo-section" id="demo">
+  <div class="demo-inner">
+    <div class="section-label">Interactive Demo</div>
+    <h2 class="section-h2">Try it right now</h2>
+    <p class="section-sub">Paste any raw notes below and watch Briefr generate a structured report instantly.</p>
+    <div class="demo-grid">
+      <div>
+        <div class="input-panel">
+          <div class="panel-tabs">
+            <button class="tab-btn active" onclick="switchTab('paste')">Paste notes</button>
+            <button class="tab-btn" onclick="switchTab('upload')">Upload file</button>
+            <button class="tab-btn" onclick="switchTab('connect')">Connect tool</button>
+          </div>
+          <div class="tab-content active" id="tab-paste">
+            <textarea id="notes-input" rows="9" placeholder="Paste your Slack thread, meeting notes, campaign data, email threads... anything works.
+
+Example: 'Q3 campaign — we hit 2.4M impressions, 3.8% CVR. Paid social crushed it (4.2x ROI). Email underperformed. Creative fatigue kicking in after week 4. Budget nearly gone. Need to decide on retargeting before EOW...'"></textarea>
+            <button class="generate-btn" id="gen-btn" onclick="generateReport()">Generate report →</button>
+          </div>
+          <div class="tab-content" id="tab-upload">
+            <div class="file-drop">
+              <div class="file-drop-icon">📎</div>
+              <p>Drop CSV, PDF, DOCX, or images here<br><span style="color:var(--ink-faint);font-size:0.7rem;">Up to 25MB per file</span></p>
+            </div>
+            <button class="generate-btn" style="margin-top:1rem;opacity:0.6;cursor:not-allowed;" disabled>Connect a file first</button>
+          </div>
+          <div class="tab-content" id="tab-connect">
+            <div style="display:grid;gap:0.5rem;">
+              <div class="action-item" style="cursor:default;"><span>🔷</span> Slack <span style="margin-left:auto;font-size:0.7rem;color:var(--green);">Connected</span></div>
+              <div class="action-item" style="cursor:default;"><span>📓</span> Notion <span style="margin-left:auto;font-size:0.7rem;color:var(--ink-faint);">Connect →</span></div>
+              <div class="action-item" style="cursor:default;"><span>📊</span> Google Sheets <span style="margin-left:auto;font-size:0.7rem;color:var(--ink-faint);">Connect →</span></div>
+              <div class="action-item" style="cursor:default;"><span>🗂</span> Linear <span style="margin-left:auto;font-size:0.7rem;color:var(--ink-faint);">Connect →</span></div>
+            </div>
+            <button class="generate-btn" style="margin-top:1rem;opacity:0.6;cursor:not-allowed;" disabled>Select a source first</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="output-panel" id="output-panel">
+          <div class="output-header">
+            <span class="output-header-title">Generated Report</span>
+            <div class="output-actions">
+              <button class="action-pill" id="copy-btn" style="display:none" onclick="alert('Copied link!')">Copy link</button>
+              <button class="action-pill" id="share-btn" style="display:none" onclick="alert('Shared!')">Share ↗</button>
+            </div>
+          </div>
+          <div class="output-body" id="output-body">
+            <div class="report-empty" id="empty-state">
+              <div class="report-empty-icon">📋</div>
+              <div>Your report will appear here.<br><span style="font-size:0.78rem;">Paste notes and hit generate.</span></div>
+            </div>
+            <div id="report-content" style="display:none;">
+              <div class="report-section-title">Report</div>
+              <div class="report-h2" id="report-title">Q3 Campaign Recap</div>
+              <div class="report-meta" id="report-meta">Generated from 1 input · May 2026</div>
+              <div class="report-summary" id="report-summary">Loading...</div>
+              <div class="report-stats">
+                <div class="stat-box"><div class="stat-val" id="s1">—</div><div class="stat-lbl">Impressions</div></div>
+                <div class="stat-box"><div class="stat-val" id="s2">—</div><div class="stat-lbl">CVR</div></div>
+                <div class="stat-box"><div class="stat-val" id="s3">—</div><div class="stat-lbl">Top channel ROI</div></div>
+              </div>
+              <div class="report-section-title">Action items</div>
+              <div id="action-items"></div>
+              <div class="chat-inline" id="chat-section">
+                <div class="report-section-title" style="margin-bottom:0.5rem;">Ask the report</div>
+                <div class="chat-messages" id="chat-messages"></div>
+                <div class="clearfix"></div>
+                <div class="chat-input-row">
+                  <input type="text" id="chat-q" placeholder="Ask anything about this report..." onkeydown="if(event.key==='Enter') sendChat()">
+                  <button class="chat-send" onclick="sendChat()">→</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FEATURES ===== -->
+<div class="section" id="features">
+  <div class="section-label">Features</div>
+  <h2 class="section-h2">Everything after "hitting send" — handled</h2>
+  <p class="section-sub">Briefr closes the loop. From raw inputs to feedback, without bouncing between tools.</p>
+  <div class="features-grid" style="margin-top:2rem;">
+    <div class="feature-card">
+      <div class="feature-icon" style="background:var(--accent-soft);">🔀</div>
+      <h3>Multi-source synthesis</h3>
+      <p>Combine Slack threads, call transcripts, spreadsheets, and screenshots. Briefr reconciles conflicting info and fills gaps intelligently.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:var(--green-soft);">✅</div>
+      <h3>Approvable action items</h3>
+      <p>Every report includes AI-generated tasks. Recipients can approve, reject, or assign items directly — no more chasing decisions over email.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#e8f0fe;">💬</div>
+      <h3>Chat with the report</h3>
+      <p>An AI assistant lives inside every shared report, trained only on its contents. Stakeholders get answers instantly without pinging you.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:var(--amber-soft);">🔌</div>
+      <h3>MCP integrations</h3>
+      <p>Connect Slack, Linear, Notion, Salesforce, and more via Model Context Protocol. Briefr pulls live context directly from your stack.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#f3f0fa;">📬</div>
+      <h3>Engagement notifications</h3>
+      <p>Know the moment a stakeholder opens your report, approves an item, or asks a question — all without leaving Briefr.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:var(--surface-2);">🔐</div>
+      <h3>Enterprise-grade security</h3>
+      <p>All data is encrypted in transit and at rest. Your content is never used to train AI models. SOC 2 Type II in progress.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PRICING ===== -->
+<div class="section" id="pricing">
+  <div class="section-label">Pricing</div>
+  <h2 class="section-h2">Simple. Transparent. Free to start.</h2>
+  <p class="section-sub">No credit card needed. Upgrade when your team is ready.</p>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="price-name">Starter</div>
+      <div class="price-val">$0 <span>/mo</span></div>
+      <div class="price-desc">Perfect for solo users and small projects.</div>
+      <ul class="price-features">
+        <li>5 reports per month</li>
+        <li>3 inputs per report</li>
+        <li>AI chat (10 questions/report)</li>
+        <li>Shareable link</li>
+      </ul>
+      <button class="price-btn" onclick="openDemoModal()">Get started free</button>
+    </div>
+    <div class="price-card featured">
+      <div class="price-badge">Most popular</div>
+      <div class="price-name">Pro</div>
+      <div class="price-val">$29 <span>/mo</span></div>
+      <div class="price-desc">For teams that report weekly and need full collaboration.</div>
+      <ul class="price-features">
+        <li>Unlimited reports</li>
+        <li>Unlimited inputs</li>
+        <li>Unlimited AI chat</li>
+        <li>Action item approvals</li>
+        <li>Engagement notifications</li>
+        <li>MCP integrations</li>
+      </ul>
+      <button class="price-btn" onclick="openDemoModal()">Start 14-day trial</button>
+    </div>
+    <div class="price-card">
+      <div class="price-name">Enterprise</div>
+      <div class="price-val">Custom</div>
+      <div class="price-desc">For large orgs with advanced security and SSO requirements.</div>
+      <ul class="price-features">
+        <li>Everything in Pro</li>
+        <li>SSO &amp; SCIM</li>
+        <li>Custom data retention</li>
+        <li>Dedicated support</li>
+        <li>SLA guarantee</li>
+      </ul>
+      <button class="price-btn" onclick="openDemoModal()">Talk to us</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MEET THE CREATOR ===== -->
+<div class="creator-section" id="creator">
+  <div class="creator-inner">
+    <div class="section-label">Meet the Creator</div>
+    <h2 class="section-h2">The person behind Briefr</h2>
+    <p class="section-sub">Built by someone who lived the problem firsthand.</p>
+    <div class="creator-card">
+      <div>
+        <div class="creator-photo">AM</div>
+      </div>
+      <div>
+        <div class="creator-name">Arjun Mehta</div>
+        <div class="creator-designation">Founder &amp; CEO</div>
+        <p class="creator-bio">
+          Arjun Mehta is the Founder and CEO of Briefr, a company born out of his obsession with eliminating the pain of manual reporting. Before starting Briefr, Arjun spent six years building data products at enterprise software companies, where he watched talented teams lose dozens of hours every week to writing, formatting, and chasing approvals on reports that nobody wanted to write in the first place.
+          <br><br>
+          The idea for Briefr sparked during a particularly chaotic product launch, when Arjun found himself stitching together a status report from seventeen Slack threads, three spreadsheets, and a call recording — at midnight, the night before a board meeting. He thought: there has to be a better way.
+          <br><br>
+          Arjun built the first version of Briefr in three weekends, showed it to a few product managers and account leads he knew, and received overwhelming validation. Six months later, Briefr was in the hands of hundreds of teams, quietly turning their Friday chaos into polished, actionable reports. When he's not building, Arjun writes about AI-assisted workflows and the future of asynchronous communication.
+        </p>
+        <div class="creator-actions">
+          <a href="about.html" class="btn-ghost" style="font-size:0.85rem; padding:0.55rem 1.25rem;">Learn more about us →</a>
+          <a href="https://linkedin.com/" target="_blank" class="creator-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            LinkedIn
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CONTACT US ===== -->
+<div class="contact-section" id="contact">
+  <div class="contact-inner">
+    <div class="section-label">Contact Us</div>
+    <div class="contact-grid">
+      <div>
+        <h2 class="section-h2" style="margin-bottom:0.75rem;">Let's start a conversation</h2>
+        <p style="font-size:1rem; color:var(--ink-muted); max-width:380px; line-height:1.7;">Have a question, a partnership idea, or just want to learn more? We'd love to hear from you.</p>
+        <div class="contact-info-items">
+          <div class="contact-info-item">
+            <div class="contact-info-icon">✉</div>
+            <div>
+              <div style="font-size:0.75rem;font-weight:600;color:var(--ink-faint);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px;">Email</div>
+              <div style="font-size:0.9rem;color:var(--ink);">hello@briefr.ai</div>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-info-icon">🌍</div>
+            <div>
+              <div style="font-size:0.75rem;font-weight:600;color:var(--ink-faint);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px;">Availability</div>
+              <div style="font-size:0.9rem;color:var(--ink);">Available worldwide · Response within 24h</div>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-info-icon">💼</div>
+            <div>
+              <div style="font-size:0.75rem;font-weight:600;color:var(--ink-faint);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px;">Partnerships</div>
+              <div style="font-size:0.9rem;color:var(--ink);">partners@briefr.ai</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="inline-form-box">
+          <div id="inline-form-state">
+            <h3 style="font-family:'DM Serif Display',serif;font-size:1.4rem;letter-spacing:-0.02em;margin-bottom:0.25rem;">Send us a message</h3>
+            <p style="font-size:0.85rem;color:var(--ink-muted);margin-bottom:1.5rem;">We read every message and reply personally.</p>
+            <form onsubmit="submitInlineForm(event)">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="i-name">Full Name *</label>
+                  <input type="text" id="i-name" placeholder="Jane Smith" required>
+                </div>
+                <div class="form-group">
+                  <label for="i-email">Email Address *</label>
+                  <input type="email" id="i-email" placeholder="jane@company.com" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="i-company">Company Name</label>
+                <input type="text" id="i-company" placeholder="Acme Inc.">
+              </div>
+              <div class="form-group">
+                <label for="i-message">Message *</label>
+                <textarea id="i-message" rows="4" placeholder="Tell us about your team, use case, or any questions you have…" required></textarea>
+              </div>
+              <button type="submit" class="form-submit">Send Message →</button>
+            </form>
+          </div>
+          <div id="inline-success-state" class="success-state">
+            <div class="success-icon-wrap">✓</div>
+            <h3>We'll inform you!</h3>
+            <p>Thank you for reaching out. Our team will get back to you within 24 hours.</p>
+            <button class="btn-outline" onclick="resetInlineForm()">Send another message</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CTA ===== -->
+<div class="cta-section">
+  <h2>Stop writing reports.<br>Start <em>sharing clarity</em>.</h2>
+  <p>Join thousands of account managers, project leads, and marketers who reclaimed their Fridays.</p>
+  <button class="btn-light" onclick="openDemoModal()">Request a Demo — it's free</button>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="index.html" class="footer-logo">brief<span>r</span></a>
+      <p class="footer-tagline">From chaos to clarity.</p>
+      <a href="https://www.producthunt.com/" target="_blank" class="ph-badge">
+        <div class="ph-icon">P</div>
+        <div class="ph-text">
+          <span class="ph-small">View on</span>
+          <span class="ph-big">Product Hunt</span>
+        </div>
+      </a>
+    </div>
+    <div class="footer-links-group" style="display:contents;">
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="#how">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#demo">Demo</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="about.html">About Us</a>
+        <a href="#creator">Meet the Creator</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="#features">Security</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Briefr Inc. All rights reserved.</span>
+    <span>
+      <a href="privacy.html">Privacy</a> ·
+      <a href="terms.html">Terms</a> ·
+      <a href="mailto:hello@briefr.ai">hello@briefr.ai</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+/* ===== MODAL ===== */
+function openDemoModal() {
+  document.getElementById('contact-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDemoModal() {
+  document.getElementById('contact-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeModalOnOverlay(e) {
+  if (e.target === document.getElementById('contact-modal')) closeDemoModal();
+}
+
+function submitModalForm(e) {
+  e.preventDefault();
+  document.getElementById('modal-form-state').style.display = 'none';
+  document.getElementById('modal-success-state').classList.add('visible');
+}
+
+/* ===== INLINE CONTACT FORM ===== */
+function submitInlineForm(e) {
+  e.preventDefault();
+  document.getElementById('inline-form-state').style.display = 'none';
+  document.getElementById('inline-success-state').classList.add('visible');
+}
+
+function resetInlineForm() {
+  document.getElementById('inline-form-state').style.display = 'block';
+  document.getElementById('inline-success-state').classList.remove('visible');
+  document.querySelector('#inline-form-state form').reset();
+}
+
+/* ===== MOBILE MENU ===== */
+function toggleMenu() {
+  const menu = document.getElementById('mobile-menu');
+  const burger = document.getElementById('hamburger');
+  menu.classList.toggle('open');
+  burger.classList.toggle('active');
+  document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
+}
+
+function closeMobileMenu() {
+  document.getElementById('mobile-menu').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+/* ===== DEMO TABS ===== */
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', ['paste','upload','connect'][i] === name);
+  });
+  document.querySelectorAll('.tab-content').forEach((c, i) => {
+    c.classList.toggle('active', ['tab-paste','tab-upload','tab-connect'][i] === 'tab-' + name);
+  });
+}
+
+/* ===== DEMO REPORT ===== */
+const demoReports = [{
+  title: "Q3 Campaign Recap",
+  summary: "The Q3 campaign reached 2.4M impressions with a 3.8% conversion rate, exceeding targets by 12%. Paid social dominated ROI at 4.2x, while email underperformed due to creative fatigue after week 4. Budget is 94% utilised. Key decision pending: a proposed 20% retargeting budget increase requires team sign-off before end of week.",
+  s1: "2.4M", s2: "3.8%", s3: "4.2×",
+  actions: ["Approve 20% retargeting budget increase", "Review creative fatigue analysis", "Schedule Q4 kick-off with Sarah"],
+  qa: {
+    "best roi": "Paid social had the best ROI at 4.2×, outperforming email by 1.8× this quarter.",
+    "budget": "94% of the campaign budget was utilised. A 20% increase for retargeting is pending approval.",
+    "email": "Email underperformed this quarter, showing creative fatigue from week 4 onwards.",
+    "default": "Based on the report, Q3 hit key targets with paid social leading performance. What else would you like to know?"
+  }
+}];
+
+let currentReport = null;
+
+function generateReport() {
+  const input = document.getElementById('notes-input').value.trim();
+  if (!input) { alert('Please paste some notes first!'); return; }
+  const btn = document.getElementById('gen-btn');
+  btn.textContent = 'Generating…'; btn.disabled = true;
+  setTimeout(() => {
+    currentReport = demoReports[0];
+    showReport(currentReport);
+    btn.textContent = 'Generate report →'; btn.disabled = false;
+  }, 1800);
+}
+
+function showReport(r) {
+  document.getElementById('empty-state').style.display = 'none';
+  const rc = document.getElementById('report-content');
+  rc.style.display = 'block'; rc.classList.add('slide-in');
+  document.getElementById('report-title').textContent = r.title;
+  document.getElementById('report-meta').textContent = `Generated from 1 input · ${new Date().toLocaleDateString('en-GB', {month:'long', year:'numeric'})}`;
+  document.getElementById('report-summary').textContent = r.summary;
+  document.getElementById('s1').textContent = r.s1;
+  document.getElementById('s2').textContent = r.s2;
+  document.getElementById('s3').textContent = r.s3;
+  const ai = document.getElementById('action-items');
+  ai.innerHTML = '';
+  r.actions.forEach((a, i) => {
+    const div = document.createElement('div');
+    div.className = 'action-item';
+    div.innerHTML = `<input type="checkbox" id="ac${i}" onchange="this.closest('.action-item').classList.toggle('done', this.checked)"> <label for="ac${i}">${a}</label>`;
+    ai.appendChild(div);
+  });
+  document.getElementById('copy-btn').style.display = 'inline-block';
+  document.getElementById('share-btn').style.display = 'inline-block';
+  document.getElementById('chat-messages').innerHTML = '';
+}
+
+function sendChat() {
+  if (!currentReport) return;
+  const inp = document.getElementById('chat-q');
+  const q = inp.value.trim(); if (!q) return;
+  const msgs = document.getElementById('chat-messages');
+  msgs.innerHTML += `<div class="chat-msg user"><div class="bubble">${q}</div></div><div class="clearfix"></div>`;
+  inp.value = '';
+  setTimeout(() => {
+    const lq = q.toLowerCase();
+    let ans = currentReport.qa.default;
+    for (const key of Object.keys(currentReport.qa)) {
+      if (key !== 'default' && lq.includes(key)) { ans = currentReport.qa[key]; break; }
+    }
+    msgs.innerHTML += `<div class="chat-msg ai"><div class="bubble">${ans}</div></div><div class="clearfix"></div>`;
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 700);
+}
+
+/* Close mobile menu on resize */
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 768) closeMobileMenu();
+});
+</script>
+</body>
+</html>

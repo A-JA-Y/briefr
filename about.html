@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Us – Briefr</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink: #0e0d0b;
+  --ink-muted: #6b6760;
+  --ink-faint: #b5b2ac;
+  --surface: #faf9f6;
+  --surface-2: #f2f0ea;
+  --surface-3: #e8e4da;
+  --accent: #d4522c;
+  --accent-soft: #faeae4;
+  --accent-2: #2c6fd4;
+  --green: #2d6e3e;
+  --green-soft: #e4f0e7;
+  --amber: #c47a1a;
+  --amber-soft: #fdf3e0;
+  --border: rgba(14,13,11,0.10);
+  --border-strong: rgba(14,13,11,0.20);
+  --radius: 12px;
+  --radius-lg: 20px;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(14,13,11,0.55);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 1.5rem;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-box {
+  background: #fff; border-radius: var(--radius-lg);
+  padding: 2.5rem; width: 100%; max-width: 480px;
+  position: relative;
+  box-shadow: 0 24px 64px rgba(14,13,11,0.18);
+  transform: translateY(12px); transition: transform 0.25s;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-overlay.open .modal-box { transform: translateY(0); }
+.modal-close {
+  position: absolute; top: 1.25rem; right: 1.25rem;
+  background: var(--surface-2); border: none; border-radius: 50%;
+  width: 32px; height: 32px; font-size: 0.9rem;
+  cursor: pointer; color: var(--ink-muted);
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+}
+.modal-close:hover { background: var(--surface-3); }
+.modal-eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.4rem; }
+.modal-title { font-family: 'DM Serif Display', serif; font-size: 1.75rem; letter-spacing: -0.02em; margin-bottom: 0.4rem; }
+.modal-sub { font-size: 0.875rem; color: var(--ink-muted); margin-bottom: 1.75rem; }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--ink); margin-bottom: 0.35rem; }
+.form-group input, .form-group textarea {
+  width: 100%; border: 1.5px solid var(--border-strong); border-radius: 8px;
+  padding: 0.65rem 0.85rem; font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem; color: var(--ink); background: var(--surface);
+  outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.form-group input:focus, .form-group textarea:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.form-group textarea { resize: vertical; line-height: 1.6; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.form-submit {
+  width: 100%; padding: 0.8rem;
+  background: var(--ink); color: #fff; border: none; border-radius: 8px;
+  font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; transition: background 0.2s, transform 0.15s; margin-top: 0.5rem;
+}
+.form-submit:hover { background: var(--accent); transform: translateY(-1px); }
+.success-state { text-align: center; padding: 2rem 1rem; display: none; }
+.success-state.visible { display: block; }
+.success-icon-wrap {
+  width: 64px; height: 64px; border-radius: 50%; background: var(--green-soft);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 1.25rem; font-size: 1.75rem; color: var(--green);
+}
+.success-state h3 { font-family: 'DM Serif Display', serif; font-size: 1.6rem; margin-bottom: 0.5rem; letter-spacing: -0.02em; }
+.success-state p { color: var(--ink-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+.btn-outline {
+  background: transparent; color: var(--ink); border: 1.5px solid var(--border-strong);
+  border-radius: 8px; padding: 0.6rem 1.5rem; font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: background 0.15s;
+}
+.btn-outline:hover { background: var(--surface-2); }
+
+/* ===== NAV ===== */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 2.5rem;
+  background: rgba(250,249,246,0.93); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo { font-family: 'DM Serif Display', serif; font-size: 1.4rem; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+.nav-logo span { color: var(--accent); }
+.nav-center { display: flex; gap: 0.25rem; align-items: center; }
+.nav-center a {
+  font-size: 0.875rem; font-weight: 500; color: var(--ink-muted);
+  text-decoration: none; padding: 0.4rem 0.85rem; border-radius: 8px;
+  transition: color 0.2s, background 0.2s;
+}
+.nav-center a:hover, .nav-center a.active { color: var(--ink); background: var(--surface-2); }
+.nav-right { display: flex; align-items: center; gap: 0.75rem; }
+.btn-primary {
+  background: var(--ink); color: var(--surface); border: none; border-radius: 99px;
+  padding: 0.5rem 1.25rem; font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: background 0.2s, transform 0.15s;
+}
+.btn-primary:hover { background: var(--accent); transform: translateY(-1px); }
+.hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 4px; }
+.hamburger span { display: block; width: 24px; height: 2px; background: var(--ink); border-radius: 2px; transition: all 0.25s; }
+.hamburger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.active span:nth-child(2) { opacity: 0; }
+.hamburger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.mobile-menu {
+  display: none; position: fixed; inset: 0; top: 65px; z-index: 99;
+  background: var(--surface); border-top: 1px solid var(--border);
+  padding: 2rem 1.5rem; flex-direction: column; gap: 0.5rem; overflow-y: auto;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a { font-size: 1.1rem; font-weight: 500; color: var(--ink); text-decoration: none; padding: 0.85rem 0; border-bottom: 1px solid var(--border); display: block; }
+.mobile-menu .btn-primary { margin-top: 1rem; padding: 0.85rem 1.5rem; text-align: center; border-radius: 8px; width: 100%; }
+
+/* ===== PAGE HERO ===== */
+.page-hero {
+  background: var(--ink); color: #fff;
+  padding: 6rem 2.5rem 5rem;
+  text-align: center;
+}
+.page-hero-eyebrow {
+  display: inline-block; font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: #f0a57a; margin-bottom: 1rem;
+}
+.page-hero h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 3.5rem; line-height: 1.08; letter-spacing: -0.03em;
+  margin-bottom: 1.25rem; max-width: 700px; margin-left: auto; margin-right: auto;
+}
+.page-hero h1 em { font-style: italic; color: #f0a57a; }
+.page-hero p {
+  font-size: 1.1rem; color: rgba(255,255,255,0.65);
+  max-width: 520px; margin: 0 auto;
+}
+
+/* ===== SECTIONS ===== */
+.section { max-width: 1100px; margin: 0 auto; padding: 5rem 2.5rem; }
+.section-label { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.75rem; }
+.section-h2 { font-family: 'DM Serif Display', serif; font-size: 2.4rem; line-height: 1.1; letter-spacing: -0.02em; max-width: 520px; margin-bottom: 0.75rem; }
+.section-sub { font-size: 1rem; color: var(--ink-muted); max-width: 500px; margin-bottom: 3rem; }
+
+/* ===== MISSION ===== */
+.mission-section { background: var(--surface-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 5rem 2.5rem; }
+.mission-inner { max-width: 1100px; margin: 0 auto; }
+.mission-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+.mission-quote {
+  font-family: 'DM Serif Display', serif; font-size: 2rem; line-height: 1.3;
+  letter-spacing: -0.02em; color: var(--ink);
+  position: relative; padding-left: 1.5rem;
+}
+.mission-quote::before {
+  content: ''; position: absolute; left: 0; top: 0.25rem; bottom: 0.25rem;
+  width: 4px; background: var(--accent); border-radius: 2px;
+}
+.mission-text { font-size: 0.95rem; color: var(--ink-muted); line-height: 1.8; }
+.mission-text p { margin-bottom: 1rem; }
+.mission-text p:last-child { margin-bottom: 0; }
+
+/* ===== VALUES ===== */
+.values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 2.5rem; }
+.value-card {
+  background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 1.75rem; transition: box-shadow 0.2s;
+}
+.value-card:hover { box-shadow: 0 6px 24px rgba(14,13,11,0.07); }
+.value-num {
+  font-family: 'DM Serif Display', serif; font-size: 2.5rem;
+  color: var(--accent-soft); font-style: italic; margin-bottom: 0.5rem;
+  line-height: 1;
+}
+.value-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+.value-card p { font-size: 0.875rem; color: var(--ink-muted); line-height: 1.6; }
+
+/* ===== CREATOR ===== */
+.creator-section-about {
+  background: var(--surface); padding: 5rem 2.5rem;
+  border-top: 1px solid var(--border);
+}
+.creator-inner { max-width: 1100px; margin: 0 auto; }
+.creator-card {
+  background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  display: grid; grid-template-columns: auto 1fr; gap: 2.5rem; align-items: start;
+  margin-top: 2.5rem;
+}
+.creator-photo {
+  width: 130px; height: 130px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-soft), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Serif Display', serif; font-size: 2.75rem; color: #fff;
+  flex-shrink: 0; box-shadow: 0 4px 16px rgba(212,82,44,0.2);
+}
+.creator-name { font-family: 'DM Serif Display', serif; font-size: 1.75rem; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
+.creator-designation { font-size: 0.85rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 1rem; }
+.creator-bio { font-size: 0.9rem; color: var(--ink-muted); line-height: 1.8; margin-bottom: 1.5rem; }
+.creator-bio p { margin-bottom: 1rem; }
+.creator-bio p:last-child { margin-bottom: 0; }
+.creator-actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+.creator-link { font-size: 0.82rem; font-weight: 500; color: var(--accent-2); text-decoration: none; display: flex; align-items: center; gap: 0.35rem; transition: opacity 0.15s; }
+.creator-link:hover { opacity: 0.7; }
+.btn-ghost {
+  background: transparent; color: var(--ink); border: 1.5px solid var(--border-strong);
+  border-radius: 99px; padding: 0.7rem 1.4rem; font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: all 0.2s;
+  text-decoration: none; display: inline-flex; align-items: center;
+}
+.btn-ghost:hover { background: var(--surface-3); }
+
+/* ===== TIMELINE ===== */
+.timeline { margin-top: 2.5rem; position: relative; padding-left: 2rem; }
+.timeline::before {
+  content: ''; position: absolute; left: 0; top: 0.6rem; bottom: 0;
+  width: 2px; background: var(--border-strong); border-radius: 2px;
+}
+.timeline-item { position: relative; margin-bottom: 2.5rem; }
+.timeline-item::before {
+  content: ''; position: absolute; left: -2.4rem; top: 0.5rem;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--surface);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.timeline-year { font-size: 0.75rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.25rem; }
+.timeline-title { font-size: 1rem; font-weight: 600; margin-bottom: 0.35rem; }
+.timeline-desc { font-size: 0.875rem; color: var(--ink-muted); line-height: 1.6; }
+
+/* ===== CTA ===== */
+.cta-section { background: var(--ink); color: #fff; padding: 5rem 2.5rem; text-align: center; }
+.cta-section h2 { font-family: 'DM Serif Display', serif; font-size: 2.75rem; letter-spacing: -0.02em; margin-bottom: 1rem; }
+.cta-section h2 em { font-style: italic; color: #f0a57a; }
+.cta-section p { font-size: 1rem; color: rgba(255,255,255,0.65); margin-bottom: 2rem; max-width: 440px; margin-left: auto; margin-right: auto; }
+.btn-light { background: #fff; color: var(--ink); border: none; border-radius: 99px; padding: 0.85rem 2rem; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.btn-light:hover { background: #f0a57a; }
+
+/* ===== FOOTER ===== */
+footer { background: var(--ink); color: rgba(255,255,255,0.7); padding: 4rem 2.5rem 0; }
+.footer-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 3rem; padding-bottom: 3rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.footer-logo { font-family: 'DM Serif Display', serif; font-size: 1.5rem; color: #fff; margin-bottom: 0.5rem; display: block; text-decoration: none; }
+.footer-logo span { color: var(--accent); }
+.footer-tagline { font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-bottom: 1.75rem; }
+.ph-badge { display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 14px; text-decoration: none; transition: background 0.2s; }
+.ph-badge:hover { background: rgba(255,255,255,0.12); }
+.ph-icon { width: 34px; height: 34px; border-radius: 7px; background: #ff6154; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 1rem; font-family: 'DM Serif Display', serif; flex-shrink: 0; }
+.ph-text { display: flex; flex-direction: column; }
+.ph-small { color: rgba(255,255,255,0.5); font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1; margin-bottom: 2px; }
+.ph-big { color: #fff; font-size: 0.88rem; font-weight: 600; line-height: 1; }
+.footer-col h4 { color: #fff; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1rem; }
+.footer-col a { display: block; color: rgba(255,255,255,0.55); text-decoration: none; font-size: 0.875rem; margin-bottom: 0.6rem; transition: color 0.15s; }
+.footer-col a:hover { color: #fff; }
+.footer-bottom { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 1.5rem 0; font-size: 0.78rem; color: rgba(255,255,255,0.35); flex-wrap: wrap; gap: 0.5rem; }
+.footer-bottom a { color: rgba(255,255,255,0.35); text-decoration: none; transition: color 0.15s; }
+.footer-bottom a:hover { color: rgba(255,255,255,0.7); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  nav { padding: 1rem 1.25rem; }
+  .nav-center, .nav-right { display: none; }
+  .hamburger { display: flex; }
+  .page-hero { padding: 4rem 1.25rem 3rem; }
+  .page-hero h1 { font-size: 2.5rem; }
+  .mission-section { padding: 3.5rem 1.25rem; }
+  .mission-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .mission-quote { font-size: 1.6rem; }
+  .section { padding: 3.5rem 1.25rem; }
+  .section-h2 { font-size: 2rem; max-width: 100%; }
+  .values-grid { grid-template-columns: 1fr; }
+  .creator-card { grid-template-columns: 1fr; gap: 1.5rem; }
+  .creator-photo { margin: 0 auto; }
+  .cta-section { padding: 3.5rem 1.25rem; }
+  .cta-section h2 { font-size: 2.2rem; }
+  footer { padding: 3rem 1.25rem 0; }
+  .footer-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; }
+  .form-row { grid-template-columns: 1fr; }
+  .modal-box { padding: 1.75rem; }
+}
+
+@media (max-width: 480px) {
+  .page-hero h1 { font-size: 2rem; }
+  .values-grid { grid-template-columns: 1fr; }
+  .creator-actions { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== MODAL ===== -->
+<div id="contact-modal" class="modal-overlay" onclick="closeModalOnOverlay(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeDemoModal()">✕</button>
+    <div id="modal-form-state">
+      <div class="modal-eyebrow">Request a Demo</div>
+      <h2 class="modal-title">Let's get you started</h2>
+      <p class="modal-sub">Tell us about yourself and we'll be in touch shortly.</p>
+      <form onsubmit="submitModalForm(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="m-name">Full Name *</label>
+            <input type="text" id="m-name" placeholder="Jane Smith" required>
+          </div>
+          <div class="form-group">
+            <label for="m-email">Email Address *</label>
+            <input type="email" id="m-email" placeholder="jane@company.com" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="m-company">Company Name</label>
+          <input type="text" id="m-company" placeholder="Acme Inc.">
+        </div>
+        <div class="form-group">
+          <label for="m-message">What are you looking for?</label>
+          <textarea id="m-message" rows="3" placeholder="Tell us about your team or any questions you have…"></textarea>
+        </div>
+        <button type="submit" class="form-submit">Submit Request →</button>
+      </form>
+    </div>
+    <div id="modal-success-state" class="success-state">
+      <div class="success-icon-wrap">✓</div>
+      <h3>We'll inform you!</h3>
+      <p>Thank you for reaching out. Our team will get back to you within 24 hours.</p>
+      <button class="btn-outline" onclick="closeDemoModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <a href="index.html" class="nav-logo">brief<span>r</span></a>
+  <div class="nav-center">
+    <a href="index.html">Home</a>
+    <a href="about.html" class="active">About Us</a>
+    <a href="index.html#contact">Contact Us</a>
+  </div>
+  <div class="nav-right">
+    <button class="btn-primary" onclick="openDemoModal()">Request a Demo</button>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu">
+  <a href="index.html" onclick="closeMobileMenu()">Home</a>
+  <a href="about.html" onclick="closeMobileMenu()">About Us</a>
+  <a href="index.html#contact" onclick="closeMobileMenu()">Contact Us</a>
+  <button class="btn-primary" onclick="closeMobileMenu(); openDemoModal();">Request a Demo</button>
+</div>
+
+<!-- ===== PAGE HERO ===== -->
+<div class="page-hero">
+  <div class="page-hero-eyebrow">About Briefr</div>
+  <h1>We're on a mission to end <em>report hell</em></h1>
+  <p>Briefr was built by people who lost too many late nights stitching together status updates. We're here to give that time back.</p>
+</div>
+
+<!-- ===== MISSION ===== -->
+<div class="mission-section">
+  <div class="mission-inner">
+    <div class="mission-grid">
+      <div>
+        <div class="section-label">Our Mission</div>
+        <div class="mission-quote">"Every team deserves reports that write themselves — and stakeholders who can actually act on them."</div>
+      </div>
+      <div class="mission-text">
+        <p>Briefr started with a simple observation: the smartest people in every organisation spend an embarrassing amount of time doing something machines should handle — turning raw information into structured, shareable reports.</p>
+        <p>We believe the future of communication is interactive, not static. Reports shouldn't be documents people skim and archive. They should be living objects that stakeholders can query, approve, and act on — without a single follow-up email.</p>
+        <p>That's the world Briefr is building toward: where getting everyone on the same page takes seconds, not hours.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== OUR STORY ===== -->
+<div class="section">
+  <div class="section-label">Our Story</div>
+  <h2 class="section-h2">From a midnight frustration to a product teams love</h2>
+  <p class="section-sub">Here's how Briefr went from a weekend experiment to a tool used by hundreds of teams.</p>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-year">2023 · The Problem</div>
+      <div class="timeline-title">One very bad Friday night</div>
+      <div class="timeline-desc">Arjun Mehta found himself building a board report from 17 Slack threads, 3 spreadsheets, and a call recording at midnight. He decided something had to change.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">Early 2024 · First Build</div>
+      <div class="timeline-title">Three weekends and a prototype</div>
+      <div class="timeline-desc">The first version of Briefr was built in three consecutive weekends. It could only paste text and produce a basic summary — but the early users were immediately hooked.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">Mid 2024 · Validation</div>
+      <div class="timeline-title">First 50 teams onboard</div>
+      <div class="timeline-desc">Word spread through product and ops communities. The interactive AI chat feature — letting stakeholders ask questions inside the report — became the breakout moment.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2025 · Growth</div>
+      <div class="timeline-title">MCP integrations and open beta</div>
+      <div class="timeline-desc">Briefr launched native integrations with Slack, Linear, and Notion via Model Context Protocol. The open beta brought hundreds of new teams from 30+ countries.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2026 · Today</div>
+      <div class="timeline-title">Building the future of reporting</div>
+      <div class="timeline-desc">Briefr is used by account managers, project leads, and marketing teams worldwide. Enterprise features, SOC 2 compliance, and new integrations are shipping every month.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== VALUES ===== -->
+<div class="section" style="padding-top:0;">
+  <div class="section-label">What we believe</div>
+  <h2 class="section-h2">Values that shape every decision</h2>
+  <p class="section-sub">These aren't posters on a wall. They're the principles behind every feature we ship.</p>
+  <div class="values-grid">
+    <div class="value-card">
+      <div class="value-num">01</div>
+      <h3>Clarity over completeness</h3>
+      <p>A focused, readable report that gets read is worth ten exhaustive reports that get archived. We optimise for understanding, not coverage.</p>
+    </div>
+    <div class="value-card">
+      <div class="value-num">02</div>
+      <h3>Action, not archives</h3>
+      <p>Every piece of information should push toward a decision or a task. If it doesn't, it probably doesn't belong in the report.</p>
+    </div>
+    <div class="value-card">
+      <div class="value-num">03</div>
+      <h3>Trust through transparency</h3>
+      <p>We never train AI on your data. We tell you exactly what our models do with your content, and we give you full control over what gets shared.</p>
+    </div>
+    <div class="value-card">
+      <div class="value-num">04</div>
+      <h3>Speed as respect</h3>
+      <p>Slow tools disrespect people's time. Every second we shave off the reporting loop is a second someone gets back for actual work.</p>
+    </div>
+    <div class="value-card">
+      <div class="value-num">05</div>
+      <h3>Build for the human, not the org chart</h3>
+      <p>Enterprise features shouldn't make things complicated for the individual. Great software serves both layers at once.</p>
+    </div>
+    <div class="value-card">
+      <div class="value-num">06</div>
+      <h3>Ship, learn, improve</h3>
+      <p>We release often and listen hard. Every user who tells us something's broken or confusing is doing us a favour, and we treat them that way.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MEET THE CREATOR ===== -->
+<div class="creator-section-about" id="creator">
+  <div class="creator-inner">
+    <div class="section-label">Meet the Creator</div>
+    <h2 class="section-h2">The person behind Briefr</h2>
+    <p class="section-sub">Built by someone who lived the problem firsthand.</p>
+    <div class="creator-card">
+      <div>
+        <div class="creator-photo">AM</div>
+      </div>
+      <div>
+        <div class="creator-name">Arjun Mehta</div>
+        <div class="creator-designation">Founder &amp; CEO</div>
+        <div class="creator-bio">
+          <p>Arjun Mehta is the Founder and CEO of Briefr, a company born out of his obsession with eliminating the pain of manual reporting. Before starting Briefr, Arjun spent six years building data products at enterprise software companies, where he watched talented teams lose dozens of hours every week to writing, formatting, and chasing approvals on reports that nobody wanted to write in the first place.</p>
+          <p>The idea for Briefr sparked during a particularly chaotic product launch, when Arjun found himself stitching together a status report from seventeen Slack threads, three spreadsheets, and a call recording — at midnight, the night before a board meeting. He thought: there has to be a better way.</p>
+          <p>Arjun built the first version of Briefr in three weekends, showed it to a few product managers and account leads he knew, and received overwhelming validation. Six months later, Briefr was in the hands of hundreds of teams, quietly turning their Friday chaos into polished, actionable reports. When he's not building, Arjun writes about AI-assisted workflows, product strategy, and the future of asynchronous communication. He's a firm believer that the best software doesn't just automate tasks — it gives people back their time to think.</p>
+        </div>
+        <div class="creator-actions">
+          <button class="btn-ghost" onclick="openDemoModal()" style="font-size:0.85rem; padding:0.55rem 1.25rem;">Request a Demo</button>
+          <a href="https://linkedin.com/" target="_blank" class="creator-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            LinkedIn
+          </a>
+          <a href="https://twitter.com/" target="_blank" class="creator-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg>
+            Twitter / X
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CTA ===== -->
+<div class="cta-section">
+  <h2>Ready to experience <em>clarity</em>?</h2>
+  <p>Join hundreds of teams already using Briefr to turn raw information into reports that get things done.</p>
+  <button class="btn-light" onclick="openDemoModal()">Request a Demo — it's free</button>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="index.html" class="footer-logo">brief<span>r</span></a>
+      <p class="footer-tagline">From chaos to clarity.</p>
+      <a href="https://www.producthunt.com/" target="_blank" class="ph-badge">
+        <div class="ph-icon">P</div>
+        <div class="ph-text">
+          <span class="ph-small">View on</span>
+          <span class="ph-big">Product Hunt</span>
+        </div>
+      </a>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#features">Features</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#demo">Demo</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="about.html">About Us</a>
+      <a href="#creator">Meet the Creator</a>
+      <a href="index.html#contact">Contact</a>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="index.html#features">Security</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Briefr Inc. All rights reserved.</span>
+    <span>
+      <a href="privacy.html">Privacy</a> ·
+      <a href="terms.html">Terms</a> ·
+      <a href="mailto:hello@briefr.ai">hello@briefr.ai</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+function openDemoModal() {
+  document.getElementById('contact-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeDemoModal() {
+  document.getElementById('contact-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function closeModalOnOverlay(e) {
+  if (e.target === document.getElementById('contact-modal')) closeDemoModal();
+}
+function submitModalForm(e) {
+  e.preventDefault();
+  document.getElementById('modal-form-state').style.display = 'none';
+  document.getElementById('modal-success-state').classList.add('visible');
+}
+function toggleMenu() {
+  const menu = document.getElementById('mobile-menu');
+  const burger = document.getElementById('hamburger');
+  menu.classList.toggle('open');
+  burger.classList.toggle('active');
+  document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
+}
+function closeMobileMenu() {
+  document.getElementById('mobile-menu').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('active');
+  document.body.style.overflow = '';
+}
+window.addEventListener('resize', () => { if (window.innerWidth > 768) closeMobileMenu(); });
+</script>
+</body>
+</html>
