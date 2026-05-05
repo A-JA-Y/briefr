@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Briefr – From chaos to clarity</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -403,11 +404,25 @@ textarea:focus { border-color: var(--accent); }
 .file-drop {
   border: 1.5px dashed var(--border-strong); border-radius: 8px;
   padding: 2rem; text-align: center;
-  cursor: pointer; transition: background 0.15s;
+  cursor: pointer; transition: background 0.15s, border-color 0.15s;
+  position: relative;
 }
-.file-drop:hover { background: var(--accent-soft); }
+.file-drop:hover, .file-drop.dragover { background: var(--accent-soft); border-color: var(--accent); }
+.file-drop input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
 .file-drop-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
 .file-drop p { font-size: 0.8rem; color: var(--ink-muted); }
+.file-selected {
+  display: none; align-items: center; gap: 0.75rem;
+  background: var(--green-soft); border: 1.5px solid var(--green);
+  border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem;
+}
+.file-selected.visible { display: flex; }
+.file-selected-icon { font-size: 1.25rem; flex-shrink: 0; }
+.file-selected-info { flex: 1; min-width: 0; }
+.file-selected-name { font-size: 0.82rem; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-selected-size { font-size: 0.72rem; color: var(--ink-muted); }
+.file-remove { background: none; border: none; cursor: pointer; font-size: 1rem; color: var(--ink-muted); padding: 0 0.25rem; transition: color 0.15s; }
+.file-remove:hover { color: var(--accent); }
 .generate-btn {
   width: 100%; margin-top: 1rem;
   background: var(--accent); color: #fff;
@@ -794,14 +809,6 @@ footer {
             <input type="email" id="m-email" placeholder="jane@company.com" required>
           </div>
         </div>
-        <div class="form-group">
-          <label for="m-company">Company Name</label>
-          <input type="text" id="m-company" placeholder="Acme Inc.">
-        </div>
-        <div class="form-group">
-          <label for="m-message">What are you looking for?</label>
-          <textarea id="m-message" rows="3" placeholder="Tell us about your team, use case, or any questions you have…"></textarea>
-        </div>
         <button type="submit" class="form-submit">Submit Request →</button>
       </form>
     </div>
@@ -894,18 +901,6 @@ footer {
   </div>
 </div>
 
-<!-- ===== LOGOS ===== -->
-<div class="logos-section">
-  <div class="logos-label">Loved by teams at</div>
-  <div class="logos-row">
-    <span class="logo-item">Stripe</span>
-    <span class="logo-item">Notion</span>
-    <span class="logo-item">Linear</span>
-    <span class="logo-item">Loom</span>
-    <span class="logo-item">Figma</span>
-    <span class="logo-item">Vercel</span>
-  </div>
-</div>
 
 <!-- ===== HOW IT WORKS ===== -->
 <div class="section" id="how">
@@ -946,7 +941,6 @@ footer {
           <div class="panel-tabs">
             <button class="tab-btn active" onclick="switchTab('paste')">Paste notes</button>
             <button class="tab-btn" onclick="switchTab('upload')">Upload file</button>
-            <button class="tab-btn" onclick="switchTab('connect')">Connect tool</button>
           </div>
           <div class="tab-content active" id="tab-paste">
             <textarea id="notes-input" rows="9" placeholder="Paste your Slack thread, meeting notes, campaign data, email threads... anything works.
@@ -955,20 +949,20 @@ Example: 'Q3 campaign — we hit 2.4M impressions, 3.8% CVR. Paid social crushed
             <button class="generate-btn" id="gen-btn" onclick="generateReport()">Generate report →</button>
           </div>
           <div class="tab-content" id="tab-upload">
-            <div class="file-drop">
+            <div class="file-drop" id="file-drop-zone">
+              <input type="file" id="file-input" accept=".txt,.csv,.md,.pdf,.docx,.doc,.png,.jpg,.jpeg" onchange="handleFileSelect(event)">
               <div class="file-drop-icon">📎</div>
-              <p>Drop CSV, PDF, DOCX, or images here<br><span style="color:var(--ink-faint);font-size:0.7rem;">Up to 25MB per file</span></p>
+              <p>Drop CSV, PDF, DOCX, TXT, or images here<br><span style="color:var(--ink-faint);font-size:0.7rem;">or click to browse · Up to 25MB</span></p>
             </div>
-            <button class="generate-btn" style="margin-top:1rem;opacity:0.6;cursor:not-allowed;" disabled>Connect a file first</button>
-          </div>
-          <div class="tab-content" id="tab-connect">
-            <div style="display:grid;gap:0.5rem;">
-              <div class="action-item" style="cursor:default;"><span>🔷</span> Slack <span style="margin-left:auto;font-size:0.7rem;color:var(--green);">Connected</span></div>
-              <div class="action-item" style="cursor:default;"><span>📓</span> Notion <span style="margin-left:auto;font-size:0.7rem;color:var(--ink-faint);">Connect →</span></div>
-              <div class="action-item" style="cursor:default;"><span>📊</span> Google Sheets <span style="margin-left:auto;font-size:0.7rem;color:var(--ink-faint);">Connect →</span></div>
-              <div class="action-item" style="cursor:default;"><span>🗂</span> Linear <span style="margin-left:auto;font-size:0.7rem;color:var(--ink-faint);">Connect →</span></div>
+            <div class="file-selected" id="file-selected">
+              <div class="file-selected-icon" id="file-icon">📄</div>
+              <div class="file-selected-info">
+                <div class="file-selected-name" id="file-name">file.csv</div>
+                <div class="file-selected-size" id="file-size">0 KB</div>
+              </div>
+              <button class="file-remove" onclick="removeFile()" title="Remove file">✕</button>
             </div>
-            <button class="generate-btn" style="margin-top:1rem;opacity:0.6;cursor:not-allowed;" disabled>Select a source first</button>
+            <button class="generate-btn" id="upload-gen-btn" style="opacity:0.5;cursor:not-allowed;" disabled onclick="generateFromFile()">Upload a file first</button>
           </div>
         </div>
       </div>
@@ -1312,12 +1306,109 @@ function closeMobileMenu() {
 /* ===== DEMO TABS ===== */
 function switchTab(name) {
   document.querySelectorAll('.tab-btn').forEach((b, i) => {
-    b.classList.toggle('active', ['paste','upload','connect'][i] === name);
+    b.classList.toggle('active', ['paste', 'upload'][i] === name);
   });
-  document.querySelectorAll('.tab-content').forEach((c, i) => {
-    c.classList.toggle('active', ['tab-paste','tab-upload','tab-connect'][i] === 'tab-' + name);
+  document.querySelectorAll('.tab-content').forEach(c => {
+    c.classList.toggle('active', c.id === 'tab-' + name);
   });
 }
+
+/* ===== FILE UPLOAD ===== */
+let selectedFile = null;
+let fileTextContent = '';
+
+const fileIcons = { pdf: '📕', csv: '📊', txt: '📝', md: '📝', doc: '📄', docx: '📄', png: '🖼️', jpg: '🖼️', jpeg: '🖼️' };
+
+document.addEventListener('DOMContentLoaded', () => {
+  const dropZone = document.getElementById('file-drop-zone');
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', e => { if (!dropZone.contains(e.relatedTarget)) dropZone.classList.remove('dragover'); });
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file) processFile(file);
+  });
+});
+
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) processFile(file);
+}
+
+function processFile(file) {
+  if (file.size > 25 * 1024 * 1024) { alert('File exceeds 25 MB limit.'); return; }
+  selectedFile = file;
+  fileTextContent = '';
+
+  const ext = file.name.split('.').pop().toLowerCase();
+  document.getElementById('file-icon').textContent = fileIcons[ext] || '📄';
+  document.getElementById('file-name').textContent = file.name;
+  document.getElementById('file-size').textContent = file.size < 1024
+    ? file.size + ' B'
+    : file.size < 1024 * 1024
+      ? (file.size / 1024).toFixed(1) + ' KB'
+      : (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+  document.getElementById('file-selected').classList.add('visible');
+
+  const btn = document.getElementById('upload-gen-btn');
+  btn.textContent = 'Generate report →';
+  btn.style.opacity = '1'; btn.style.cursor = 'pointer'; btn.disabled = false;
+
+  if (['txt', 'csv', 'md'].includes(ext)) {
+    const reader = new FileReader();
+    reader.onload = ev => { fileTextContent = ev.target.result; };
+    reader.readAsText(file);
+  }
+}
+
+function removeFile() {
+  selectedFile = null; fileTextContent = '';
+  document.getElementById('file-selected').classList.remove('visible');
+  document.getElementById('file-input').value = '';
+  const btn = document.getElementById('upload-gen-btn');
+  btn.textContent = 'Upload a file first';
+  btn.style.opacity = '0.5'; btn.style.cursor = 'not-allowed'; btn.disabled = true;
+}
+
+function generateFromFile() {
+  if (!selectedFile) return;
+  const btn = document.getElementById('upload-gen-btn');
+  btn.textContent = 'Generating…'; btn.disabled = true;
+
+  setTimeout(() => {
+    const nameBase = selectedFile.name
+      .replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ')
+      .replace(/\b\w/g, c => c.toUpperCase());
+
+    const wordCount = fileTextContent ? fileTextContent.trim().split(/\s+/).length : null;
+    const readTime = wordCount ? Math.max(1, Math.round(wordCount / 200)) : null;
+    const sizeLabel = document.getElementById('file-size').textContent;
+
+    const summary = fileTextContent
+      ? fileTextContent.split(/[.!?]+/).filter(s => s.trim().length > 20).slice(0, 3).join('. ').trim() + '.'
+      : `Report generated from "${selectedFile.name}". Key information has been extracted, structured, and summarised. Review the action items below and share with your team.`;
+
+    const report = {
+      title: nameBase,
+      summary,
+      s1: wordCount ? wordCount + ' words' : sizeLabel,
+      s2: readTime ? readTime + ' min read' : '—',
+      s3: '1 file',
+      actions: ['Review and verify extracted data', 'Share report with stakeholders', 'Approve key action items'],
+      qa: {
+        'file': `The source file is "${selectedFile.name}" (${sizeLabel}).`,
+        'summary': `This report was generated from "${selectedFile.name}". ${summary.slice(0, 120)}`,
+        'default': `This report is based on "${selectedFile.name}". Ask me anything specific about its content.`
+      }
+    };
+
+    currentReport = report;
+    showReport(report);
+    btn.textContent = 'Generate report →'; btn.disabled = false;
+  }, 1800);
+}
+
 
 /* ===== DEMO REPORT ===== */
 const demoReports = [{
